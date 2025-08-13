@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>2FA QRコード表示</title>
+</head>
+<body>
+  <h1>2FA QRコード表示</h1>
+  <input type="email" id="email" placeholder="メールアドレスを入力" />
+  <button onclick="getQRCode()">QRコードを取得</button>
+
+  <div id="result" style="margin-top: 20px;">
+    <p>QRコード:</p>
+    <img id="qrImage" src="" alt="QRコードがここに表示されます" />
+    <p>シークレットキー: <span id="secret"></span></p>
+  </div>
+
+  <script>
+    async function getQRCode() {
+      const email = document.getElementById("email").value;
+
+      const res = await fetch("http://localhost:8080/auth/2fa/setup", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ email })
+      });
+
+      const data = await res.json();
+
+      if (res.ok) {
+        document.getElementById("qrImage").src = data.qrCodeImageUrl;
+        document.getElementById("secret").textContent = data.secret;
+      } else {
+        alert(data.message || "エラーが発生しました");
+      }
+    }
+  </script>
+</body>
+</html>
